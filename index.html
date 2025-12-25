@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kurumsal Altyapı ve Sanallaştırma Karşılaştırma Raporu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #334155; }
+        .chart-container { 
+            position: relative; 
+            width: 100%; 
+            max-width: 600px; 
+            margin-left: auto; 
+            margin-right: auto; 
+            height: 350px; 
+            max-height: 400px; 
+        }
+        .nav-item.active { background-color: #e2e8f0; border-left: 4px solid #3b82f6; color: #1e293b; font-weight: 600; }
+        .card-transition { transition: all 0.3s ease; }
+        .card-transition:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+        .feature-row:nth-child(even) { background-color: #f1f5f9; }
+    </style>
+    <!-- Chosen Palette: Warm Neutrals & Corporate Blue (Slate/Blue/Zinc) -->
+    <!-- Application Structure Plan:
+        1. Dashboard Layout: Sidebar for navigation, main content area for data consumption.
+        2. Executive Summary: High-level overview of the ecosystem.
+        3. Virtualization Deep Dive: Interactive Radar Chart comparing the 5 main players (VMware, Nutanix, Sangfor, XenServer, H3C) on key metrics.
+        4. Product Detail Cards: Interactive grid where clicking a product reveals specific Pros/Cons and Use Cases.
+        5. Storage & Security Spotlight: Dedicated sections for Cloudian (Object Storage) and Rubrik (Security/Backup) explaining their unique value prop.
+        6. Recommendation Engine: A simple interactive tool where users select their priority (e.g., "Cost", "VDI") and get a suggestion.
+    -->
+    <!-- Visualization & Content Choices:
+        1. Radar Chart: Goal -> Compare multi-axis metrics (Cost, Performance, Management). Library -> Chart.js.
+        2. Bar Chart: Goal -> Compare Feature Completeness Score. Library -> Chart.js.
+        3. Feature Matrix: Goal -> Direct side-by-side technical comparison. Method -> HTML Table with JS filtering.
+        4. Interactive Cards: Goal -> Drill down into specific product details without clutter. Method -> JS DOM manipulation.
+        5. Recommendation Logic: Goal -> Synthesize findings into actionable advice. Method -> JS Switch/Case logic.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="flex flex-col md:flex-row min-h-screen">
+
+    <!-- Mobile Header -->
+    <div class="md:hidden bg-white p-4 shadow-sm flex justify-between items-center sticky top-0 z-20">
+        <h1 class="text-lg font-bold text-slate-800">Altyapı Raporu</h1>
+        <button id="mobile-menu-btn" class="text-slate-600 focus:outline-none p-2 border rounded">
+            ☰
+        </button>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <nav id="sidebar" class="hidden md:flex flex-col w-full md:w-64 bg-white border-r border-slate-200 h-screen sticky top-0 z-10 p-6 shadow-sm">
+        <div class="mb-8">
+            <h1 class="text-2xl font-bold text-slate-800 leading-tight">Kurumsal Altyapı<br><span class="text-blue-600 text-lg">Karşılaştırma Analizi</span></h1>
+            <p class="text-xs text-slate-500 mt-2">2025 Genel Bakış</p>
+        </div>
+        <ul class="space-y-2">
+            <li><button onclick="navigateTo('dashboard')" class="nav-item w-full text-left px-4 py-3 rounded-lg text-sm text-slate-600 hover:bg-slate-50 transition-colors active" id="nav-dashboard">Genel Bakış & Özet</button></li>
+            <li><button onclick="navigateTo('virtualization')" class="nav-item w-full text-left px-4 py-3 rounded-lg text-sm text-slate-600 hover:bg-slate-50 transition-colors" id="nav-virtualization">Sanallaştırma Platformları</button></li>
+            <li><button onclick="navigateTo('storage-security')" class="nav-item w-full text-left px-4 py-3 rounded-lg text-sm text-slate-600 hover:bg-slate-50 transition-colors" id="nav-storage-security">Cloudian & Rubrik</button></li>
+            <li><button onclick="navigateTo('decision-tool')" class="nav-item w-full text-left px-4 py-3 rounded-lg text-sm text-slate-600 hover:bg-slate-50 transition-colors" id="nav-decision-tool">Karar Destek Aracı</button></li>
+        </ul>
+        <div class="mt-auto pt-6 border-t border-slate-100">
+            <div class="text-xs text-slate-400">Veri Kaynağı: Kurumsal BT Analiz Raporu</div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 p-4 md:p-8 overflow-y-auto">
+        
+        <!-- SECTION 1: DASHBOARD / EXECUTIVE SUMMARY -->
+        <section id="dashboard" class="content-section animate-fade-in space-y-8">
+            <div class="max-w-4xl">
+                <h2 class="text-3xl font-bold text-slate-800 mb-4">Yönetici Özeti</h2>
+                <p class="text-lg text-slate-600 leading-relaxed mb-6">
+                    Bu etkileşimli rapor, modern BT altyapılarının temel taşları olan sanallaştırma, nesne depolama ve veri güvenliği çözümlerini derinlemesine analiz etmektedir. 
+                    <strong>VMware, Nutanix, Sangfor, XenServer ve H3C CAS</strong> arasındaki rekabet ortamını, <strong>Cloudian</strong>'ın ölçeklenebilir depolama yeteneklerini ve 
+                    <strong>Rubrik</strong>'in siber direnç yaklaşımını inceliyoruz.
+                </p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                        <div class="text-blue-600 text-4xl mb-2 font-bold">5+</div>
+                        <h3 class="font-semibold text-slate-800">Platform İncelendi</h3>
+                        <p class="text-sm text-slate-500 mt-2">HCI ve Sanallaştırma pazarının lider oyuncuları.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                        <div class="text-emerald-600 text-4xl mb-2 font-bold">S3</div>
+                        <h3 class="font-semibold text-slate-800">Nesne Depolama</h3>
+                        <p class="text-sm text-slate-500 mt-2">Cloudian ile %100 S3 uyumluluğu ve hibrit bulut analizi.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                        <div class="text-indigo-600 text-4xl mb-2 font-bold">0</div>
+                        <h3 class="font-semibold text-slate-800">Güven Sıfır (Zero Trust)</h3>
+                        <p class="text-sm text-slate-500 mt-2">Rubrik ile değişmez yedekleme ve fidye yazılımı koruması.</p>
+                    </div>
+                </div>
+
+                <div class="bg-blue-50 border-l-4 border-blue-500 p-6 rounded-r-lg">
+                    <h3 class="text-lg font-bold text-blue-900 mb-2">Pazar Eğilimi</h3>
+                    <p class="text-blue-800">
+                        Geleneksel sanallaştırmadan (VMware), Bütünleşik Altyapıya (HCI - Nutanix, Sangfor) ve Bulut-Yerel (Cloud-Native) depolama modellerine doğru güçlü bir geçiş gözlemlenmektedir. Maliyet optimizasyonu ve yönetim kolaylığı, H3C ve Sangfor gibi alternatiflerin yükselişini tetiklemektedir.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: VIRTUALIZATION COMPARISON -->
+        <section id="virtualization" class="content-section hidden space-y-8">
+            <div class="max-w-5xl">
+                <h2 class="text-3xl font-bold text-slate-800 mb-2">Sanallaştırma ve HCI Ekosistemi</h2>
+                <p class="text-slate-600 mb-8">
+                    Aşağıdaki grafikler ve kartlar, pazarın önde gelen 5 oyuncusunun; maliyet, performans, kullanım kolaylığı ve ekosistem genişliği açılarından karşılaştırmalı analizini sunar.
+                </p>
+
+                <!-- Visualization Row -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+                    <!-- Radar Chart -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                        <h3 class="text-lg font-bold text-slate-700 mb-4 text-center">Yetenek Puanlama Matrisi</h3>
+                        <div class="chart-container">
+                            <canvas id="radarChart"></canvas>
+                        </div>
+                        <p class="text-xs text-center text-slate-400 mt-4">1 = Düşük, 10 = Yüksek Performans/Değer</p>
+                    </div>
+                    
+                    <!-- Context Text -->
+                    <div class="flex flex-col justify-center space-y-4">
+                        <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm hover:border-blue-300 transition-colors cursor-pointer" onclick="highlightChart(0)">
+                            <div class="flex justify-between items-center">
+                                <h4 class="font-bold text-slate-800">VMware vSphere</h4>
+                                <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">Pazar Lideri</span>
+                            </div>
+                            <p class="text-sm text-slate-600 mt-2">En olgun ekosistem ve özellik seti, ancak en yüksek lisanslama maliyeti.</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm hover:border-emerald-300 transition-colors cursor-pointer" onclick="highlightChart(1)">
+                            <div class="flex justify-between items-center">
+                                <h4 class="font-bold text-slate-800">Nutanix AHV</h4>
+                                <span class="bg-emerald-100 text-emerald-800 text-xs px-2 py-1 rounded">HCI Lideri</span>
+                            </div>
+                            <p class="text-sm text-slate-600 mt-2">Basitleştirilmiş yönetim (Prism), VMware'e güçlü alternatif, lisans avantajı.</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm hover:border-orange-300 transition-colors cursor-pointer" onclick="highlightChart(2)">
+                            <div class="flex justify-between items-center">
+                                <h4 class="font-bold text-slate-800">Sangfor HCI</h4>
+                                <span class="bg-orange-100 text-orange-800 text-xs px-2 py-1 rounded">Fiyat/Perf.</span>
+                            </div>
+                            <p class="text-sm text-slate-600 mt-2">Güvenlik entegrasyonu (WAF/NGFW) ve uygun maliyet ile öne çıkıyor.</p>
+                        </div>
+                        <p class="text-xs text-slate-400 italic text-center">Detayları vurgulamak için kartlara tıklayın.</p>
+                    </div>
+                </div>
+
+                <!-- Product Detail Interactive Grid -->
+                <h3 class="text-xl font-bold text-slate-800 mb-4">Ürün Detay Analizi</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                    <!-- Cards generated by JS -->
+                    <div id="product-cards-container" class="col-span-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Content populated via JS -->
+                    </div>
+                </div>
+
+                <!-- Comparison Table -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-slate-50 px-6 py-4 border-b border-slate-200">
+                        <h3 class="font-bold text-slate-700">Teknik Karşılaştırma Tablosu</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left text-slate-600">
+                            <thead class="text-xs text-slate-700 uppercase bg-slate-50">
+                                <tr>
+                                    <th class="px-6 py-3">Özellik</th>
+                                    <th class="px-6 py-3">VMware</th>
+                                    <th class="px-6 py-3">Nutanix</th>
+                                    <th class="px-6 py-3">Sangfor</th>
+                                    <th class="px-6 py-3">H3C CAS</th>
+                                    <th class="px-6 py-3">XenServer</th>
+                                </tr>
+                            </thead>
+                            <tbody id="comparison-table-body">
+                                <!-- JS Populated -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: STORAGE & SECURITY (Cloudian & Rubrik) -->
+        <section id="storage-security" class="content-section hidden space-y-8">
+            <div class="max-w-4xl">
+                <div class="mb-12">
+                    <h2 class="text-3xl font-bold text-slate-800 mb-4">Cloudian: Sınırsız Ölçeklenebilirlik</h2>
+                    <p class="text-slate-600 mb-6">
+                        Geleneksel blok depolamanın ötesine geçen Cloudian, <strong>HyperStore</strong> mimarisi ile %100 S3 uyumlu nesne depolama sağlar. Yapılandırılmamış verilerin (medya, loglar, yedekler) büyümesiyle başa çıkmak için tasarlanmıştır.
+                    </p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                            <h4 class="font-bold text-slate-700 mb-4 text-center">Veri Dayanıklılığı vs Maliyet</h4>
+                            <div class="chart-container" style="height: 250px;">
+                                <canvas id="cloudianChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="flex items-start">
+                                <div class="bg-green-100 text-green-600 p-2 rounded mr-3">✓</div>
+                                <div>
+                                    <h5 class="font-bold text-slate-800">S3 API Uyumluluğu</h5>
+                                    <p class="text-sm text-slate-600">Endüstrideki en yüksek uyumluluk oranı, AWS uygulamalarıyla sorunsuz çalışma.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="bg-green-100 text-green-600 p-2 rounded mr-3">✓</div>
+                                <div>
+                                    <h5 class="font-bold text-slate-800">Hibrit Bulut</h5>
+                                    <p class="text-sm text-slate-600">Verileri otomatik olarak genel buluta (AWS, Azure, GCP) katmanlama yeteneği.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-t border-slate-200 pt-12">
+                    <h2 class="text-3xl font-bold text-slate-800 mb-4">Rubrik: Siber Direnç (Cyber Resilience)</h2>
+                    <p class="text-slate-600 mb-6">
+                        Rubrik sadece bir yedekleme çözümü değil, bir veri güvenliği platformudur. Fidye yazılımlarına karşı <strong>Değişmez (Immutable)</strong> dosya sistemi sunar.
+                    </p>
+
+                    <div class="bg-slate-900 text-white rounded-xl p-8 shadow-lg">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+                            <div class="p-4 border border-slate-700 rounded-lg hover:bg-slate-800 transition">
+                                <div class="text-3xl mb-2">🔒</div>
+                                <h3 class="font-bold mb-2">Immutable Backups</h3>
+                                <p class="text-sm text-slate-400">Yedekler değiştirilemez, silinemez ve şifrelenemez.</p>
+                            </div>
+                            <div class="p-4 border border-slate-700 rounded-lg hover:bg-slate-800 transition">
+                                <div class="text-3xl mb-2">⚡</div>
+                                <h3 class="font-bold mb-2">Anında Kurtarma</h3>
+                                <p class="text-sm text-slate-400">Veritabanlarını doğrudan yedek üzerinden saniyeler içinde ayağa kaldırın (Live Mount).</p>
+                            </div>
+                            <div class="p-4 border border-slate-700 rounded-lg hover:bg-slate-800 transition">
+                                <div class="text-3xl mb-2">🔎</div>
+                                <h3 class="font-bold mb-2">Tehdit Avı</h3>
+                                <p class="text-sm text-slate-400">Yedekler üzerinde anormallik tespiti ve hassas veri taraması.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: DECISION SUPPORT TOOL -->
+        <section id="decision-tool" class="content-section hidden space-y-8">
+            <div class="max-w-3xl mx-auto">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-slate-800">Altyapı Karar Destek Aracı</h2>
+                    <p class="text-slate-600 mt-2">İhtiyaçlarınızı seçin, rapordaki analizlere göre önerimizi görün.</p>
+                </div>
+
+                <div class="bg-white p-8 rounded-xl shadow-lg border border-slate-100">
+                    <div class="mb-6">
+                        <label class="block text-slate-700 font-bold mb-2">Öncelikli İş Hedefiniz:</label>
+                        <select id="goal-select" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" onchange="updateRecommendation()">
+                            <option value="none" selected disabled>Bir hedef seçin...</option>
+                            <option value="cost">Maksimum Maliyet Tasarrufu</option>
+                            <option value="performance">Yüksek Performans & Olgunluk</option>
+                            <option value="vdi">Masaüstü Sanallaştırma (VDI) & Grafik</option>
+                            <option value="security">Entegre Güvenlik & Basitlik</option>
+                            <option value="storage">Büyük Veri Depolama (Petabyte+)</option>
+                        </select>
+                    </div>
+
+                    <div id="recommendation-result" class="hidden animate-fade-in bg-slate-50 border border-slate-200 rounded-lg p-6 text-center">
+                        <div class="text-sm text-slate-500 uppercase tracking-wide font-bold mb-2">Önerilen Çözüm</div>
+                        <h3 id="rec-title" class="text-3xl font-bold text-blue-600 mb-4"></h3>
+                        <p id="rec-desc" class="text-slate-700 mb-4"></p>
+                        <ul id="rec-points" class="text-left text-sm text-slate-600 space-y-2 inline-block mx-auto">
+                            <!-- Points -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // --- DATA & STATE MANAGEMENT ---
+
+        const productData = [
+            {
+                id: 'vmware',
+                name: 'VMware vSphere',
+                type: 'Virtualization',
+                pros: ['Endüstri Standardı', 'Geniş 3. Parti Ekosistemi', 'Gelişmiş Yönetim (vCenter)'],
+                cons: ['Yüksek Lisans Maliyeti', 'Broadcom Satın Alımı Sonrası Belirsizlik', 'Karmaşık Lisanslama'],
+                color: 'blue'
+            },
+            {
+                id: 'nutanix',
+                name: 'Nutanix AHV',
+                type: 'HCI',
+                pros: ['Ücretsiz Hypervisor (Stack ile)', 'Tek Tıkla Güncelleme', 'Kullanıcı Dostu Prism Arayüzü'],
+                cons: ['Donanım Uyumluluk Listesi (HCL) Kısıtlı', 'VMware kadar geniş ekosistem yok'],
+                color: 'emerald'
+            },
+            {
+                id: 'sangfor',
+                name: 'Sangfor HCI',
+                type: 'HCI',
+                pros: ['Entegre Güvenlik (WAF/NGFW)', 'Uygun Maliyet', 'Basit Yönetim'],
+                cons: ['Küresel Pazar Payı Düşük', 'Daha az 3. parti entegrasyonu'],
+                color: 'orange'
+            },
+            {
+                id: 'xenserver',
+                name: 'XenServer',
+                type: 'Virtualization',
+                pros: ['Mükemmel GPU/VDI Desteği', 'Citrix ile Tam Uyum', 'Açık Kaynak Kökenli'],
+                cons: ['Genel amaçlı sunucu sanallaştırmada pazar payı düşük', 'Yönetim araçları kısıtlı'],
+                color: 'cyan'
+            },
+            {
+                id: 'h3c',
+                name: 'H3C CAS',
+                type: 'Virtualization',
+                pros: ['Güçlü Ağ Entegrasyonu', 'KVM Tabanlı Esneklik', 'Çin Pazarında Güçlü'],
+                cons: ['Batı pazarlarında sınırlı destek', 'Dokümantasyon/Topluluk kısıtlı'],
+                color: 'purple'
+            }
+        ];
+
+        const comparisonMatrix = [
+            { feature: 'Mimari', vm: 'Proprietary', nu: 'KVM (Custom)', sa: 'KVM (Custom)', h3: 'KVM (Custom)', xe: 'Xen' },
+            { feature: 'Yönetim Merkezi', vm: 'vCenter', nu: 'Prism', sa: 'HCI Manager', h3: 'CVM', xe: 'XenCenter' },
+            { feature: 'Lisanslama Modeli', vm: 'CPU/Core (Pahalı)', nu: 'Node/Capacity', sa: 'Paket Bazlı (Ekonomik)', h3: 'Esnek', xe: 'Per Socket' },
+            { feature: 'HCI Desteği', vm: 'vSAN (Ayrı Lisans)', nu: 'Native', sa: 'Native', h3: 'UIS', xe: '3. Parti' },
+            { feature: 'VDI Odağı', vm: 'Yüksek (Horizon)', nu: 'Yüksek', sa: 'Orta', h3: 'Orta', xe: 'Çok Yüksek' }
+        ];
+
+        // --- CHART INITIALIZATION ---
+        
+        // Radar Chart Data (Virtualization)
+        const radarData = {
+            labels: ['Maliyet Avantajı', 'Yönetim Kolaylığı', 'Performans', 'Ekosistem/Destek', 'Yenilikçilik'],
+            datasets: [
+                {
+                    label: 'VMware',
+                    data: [2, 7, 10, 10, 8],
+                    borderColor: 'rgba(37, 99, 235, 1)',
+                    backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                },
+                {
+                    label: 'Nutanix',
+                    data: [7, 10, 9, 8, 9],
+                    borderColor: 'rgba(16, 185, 129, 1)',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                },
+                {
+                    label: 'Sangfor',
+                    data: [9, 8, 7, 5, 7],
+                    borderColor: 'rgba(249, 115, 22, 1)',
+                    backgroundColor: 'rgba(249, 115, 22, 0.1)',
+                },
+                {
+                    label: 'XenServer',
+                    data: [6, 5, 7, 6, 5],
+                    borderColor: 'rgba(6, 182, 212, 1)',
+                    backgroundColor: 'rgba(6, 182, 212, 0.1)',
+                    hidden: true
+                },
+                 {
+                    label: 'H3C CAS',
+                    data: [8, 6, 7, 4, 6],
+                    borderColor: 'rgba(147, 51, 234, 1)',
+                    backgroundColor: 'rgba(147, 51, 234, 0.1)',
+                    hidden: true
+                }
+            ]
+        };
+
+        // Cloudian Comparison Chart
+        const cloudianData = {
+            labels: ['Geleneksel SAN', 'NAS', 'Cloudian (Object)'],
+            datasets: [{
+                label: 'Ölçeklenebilirlik Puanı',
+                data: [30, 50, 95],
+                backgroundColor: ['#cbd5e1', '#94a3b8', '#10b981'],
+                borderRadius: 4
+            },
+            {
+                label: 'GB Başına Maliyet ($)',
+                data: [85, 60, 15],
+                backgroundColor: ['#ef4444', '#f97316', '#3b82f6'],
+                borderRadius: 4
+            }]
+        };
+
+        let radarChartInstance = null;
+
+        // --- DOM GENERATION & INTERACTION ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initCharts();
+            generateProductCards();
+            generateComparisonTable();
+            setupMobileMenu();
+        });
+
+        function navigateTo(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(el => {
+                el.classList.add('hidden');
+            });
+            // Show target section
+            document.getElementById(sectionId).classList.remove('hidden');
+            
+            // Update Nav State
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('active', 'bg-slate-100', 'font-semibold');
+            });
+            const activeNav = document.getElementById(`nav-${sectionId}`);
+            if(activeNav) activeNav.classList.add('active');
+
+            // Mobile menu close
+            const sidebar = document.getElementById('sidebar');
+            if(window.innerWidth < 768) {
+                sidebar.classList.add('hidden');
+            }
+        }
+
+        function initCharts() {
+            // Radar Chart
+            const ctxRadar = document.getElementById('radarChart').getContext('2d');
+            radarChartInstance = new Chart(ctxRadar, {
+                type: 'radar',
+                data: radarData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: '#e2e8f0' },
+                            grid: { color: '#e2e8f0' },
+                            suggestedMin: 0,
+                            suggestedMax: 10,
+                            ticks: { display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 10, padding: 20 } }
+                    }
+                }
+            });
+
+            // Cloudian Bar Chart
+            const ctxCloudian = document.getElementById('cloudianChart').getContext('2d');
+            new Chart(ctxCloudian, {
+                type: 'bar',
+                data: cloudianData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    scales: {
+                        x: { beginAtZero: true, grid: { display: false } },
+                        y: { grid: { display: false } }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    if(context.dataset.label.includes('Maliyet')) return context.raw + ' Birim (Daha Düşük İyidir)';
+                                    return context.raw + ' Puan (Daha Yüksek İyidir)';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function highlightChart(datasetIndex) {
+            // Reset all opacity
+            radarChartInstance.data.datasets.forEach((ds, i) => {
+                if (i === datasetIndex) {
+                    ds.backgroundColor = ds.borderColor.replace('1)', '0.4)'); // darker fill
+                    ds.borderWidth = 3;
+                    ds.hidden = false;
+                } else {
+                    ds.backgroundColor = ds.borderColor.replace('1)', '0.05)'); // lighter fill
+                    ds.borderWidth = 1;
+                    // Keep others visible but dim, or hide specific logic if preferred
+                }
+            });
+            radarChartInstance.update();
+        }
+
+        function generateProductCards() {
+            const container = document.getElementById('product-cards-container');
+            let html = '';
+            productData.forEach(p => {
+                const borderColor = `border-${p.color}-200`;
+                const titleColor = `text-${p.color}-700`;
+                
+                html += `
+                <div class="bg-white p-6 rounded-xl shadow-sm border ${borderColor} card-transition h-full flex flex-col">
+                    <div class="flex justify-between items-start mb-4">
+                        <h4 class="text-xl font-bold text-slate-800">${p.name}</h4>
+                        <span class="text-xs font-semibold px-2 py-1 rounded bg-slate-100 text-slate-500">${p.type}</span>
+                    </div>
+                    
+                    <div class="mb-4 flex-grow">
+                        <p class="text-xs uppercase text-slate-400 font-bold mb-2">Avantajlar</p>
+                        <ul class="space-y-1">
+                            ${p.pros.map(item => `<li class="text-sm text-slate-600 flex items-start"><span class="text-green-500 mr-2">●</span>${item}</li>`).join('')}
+                        </ul>
+                    </div>
+
+                    <div class="mt-4 pt-4 border-t border-slate-50">
+                        <p class="text-xs uppercase text-slate-400 font-bold mb-2">Dezavantajlar</p>
+                        <ul class="space-y-1">
+                            ${p.cons.map(item => `<li class="text-sm text-slate-500 flex items-start"><span class="text-red-400 mr-2">○</span>${item}</li>`).join('')}
+                        </ul>
+                    </div>
+                </div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        function generateComparisonTable() {
+            const tbody = document.getElementById('comparison-table-body');
+            let html = '';
+            comparisonMatrix.forEach((row, index) => {
+                const bgClass = index % 2 === 0 ? 'bg-white' : 'bg-slate-50';
+                html += `
+                <tr class="${bgClass} border-b border-slate-100 hover:bg-blue-50 transition-colors">
+                    <th scope="row" class="px-6 py-4 font-medium text-slate-900 whitespace-nowrap">${row.feature}</th>
+                    <td class="px-6 py-4">${row.vm}</td>
+                    <td class="px-6 py-4 font-semibold text-emerald-600">${row.nu}</td>
+                    <td class="px-6 py-4">${row.sa}</td>
+                    <td class="px-6 py-4">${row.h3}</td>
+                    <td class="px-6 py-4">${row.xe}</td>
+                </tr>`;
+            });
+            tbody.innerHTML = html;
+        }
+
+        function updateRecommendation() {
+            const goal = document.getElementById('goal-select').value;
+            const resultDiv = document.getElementById('recommendation-result');
+            const title = document.getElementById('rec-title');
+            const desc = document.getElementById('rec-desc');
+            const points = document.getElementById('rec-points');
+
+            resultDiv.classList.remove('hidden');
+            
+            let data = {};
+
+            switch(goal) {
+                case 'cost':
+                    data = {
+                        title: 'Sangfor HCI veya H3C CAS',
+                        desc: 'Bütçe odaklı projeler için en iyi fiyat/performans oranını sunarlar. VMware lisans maliyetlerinden kaçınmak için idealdir.',
+                        points: ['Düşük Lisans Maliyeti', 'Basitleştirilmiş Donanım Gereksinimleri', 'Yeterli Temel Özellikler']
+                    };
+                    break;
+                case 'performance':
+                    data = {
+                        title: 'VMware vSphere / Nutanix AHV',
+                        desc: 'Kritik iş yükleri (Mission Critical) için pazarın en olgun ve performanslı çözümleri.',
+                        points: ['Kanıtlanmış Stabilite', 'Gelişmiş Kaynak Yönetimi (DRS)', 'Sıfır Kesinti Toleransı']
+                    };
+                    break;
+                case 'vdi':
+                    data = {
+                        title: 'Citrix + XenServer',
+                        desc: 'Grafik yoğunluklu sanal masaüstü (VDI) projeleri için optimize edilmiştir.',
+                        points: ['GPU Passthrough Yetenekleri', 'ICA/HDX Protokol Uyumu', 'Citrix Cloud Entegrasyonu']
+                    };
+                    break;
+                case 'security':
+                    data = {
+                        title: 'Rubrik + Sangfor HCI',
+                        desc: 'Entegre güvenlik (Sangfor) ve değişmez yedekleme (Rubrik) ile tam koruma.',
+                        points: ['Ransomware Koruması', 'Entegre WAF', 'Hızlı Veri Kurtarma']
+                    };
+                    break;
+                case 'storage':
+                    data = {
+                        title: 'Cloudian HyperStore',
+                        desc: 'Petabayt seviyesinde veri depolama ihtiyacı için S3 uyumlu en iyi çözüm.',
+                        points: ['Sınırsız Ölçekleme', 'AWS S3 Uyumu', 'Teyp Yedeklemeden Kurtulma']
+                    };
+                    break;
+                default:
+                    return;
+            }
+
+            title.innerText = data.title;
+            desc.innerText = data.desc;
+            points.innerHTML = data.points.map(p => `<li class="flex items-center"><span class="text-blue-500 mr-2">✓</span>${p}</li>`).join('');
+        }
+
+        function setupMobileMenu() {
+            const btn = document.getElementById('mobile-menu-btn');
+            const sidebar = document.getElementById('sidebar');
+            btn.addEventListener('click', () => {
+                sidebar.classList.toggle('hidden');
+                sidebar.classList.toggle('absolute'); // Make absolute on mobile
+                sidebar.classList.toggle('z-50');
+            });
+        }
+    </script>
+</body>
+</html>
